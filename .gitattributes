@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.diff text eol=lf
+*.mk text eol=lf
+Makefile text eol=lf
+Makefile.m4 text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf

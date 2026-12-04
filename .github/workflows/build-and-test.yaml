@@ -1,0 +1,98 @@
+name: build-redfetch-wasm
+run-name: Build RedFetch WASM (${{ github.sha }})
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - uses: mymindstorm/setup-emsdk@v16
+        with:
+          version: 6.0.5
+          actions-cache-folder: 'cache-emsdk'
+
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y meson pkg-config nasm m4 patch
+
+      - name: Ensure Unix LF line endings and executable permissions
+        run: |
+          chmod +x tools/*.js tools/*.sh configs/*.js build.sh
+          find configs/fragments patches tools mk src -type f -exec sed -i 's/\r$//' {} +
+          sed -i 's/\r$//' Makefile Makefile.m4 funcs.json
+
+      - name: Install Node devDependencies
+        run: npm ci
+
+      - name: Generate configs (including redfetch)
+        run: |
+          cd configs
+          node mkconfigs.js
+
+      - uses: actions/cache@v4
+        name: Cache downloaded source tarballs
+        with:
+          key: cache-dependencies-${{ hashFiles('mk/*') }}
+          path: build/*.tar*
+
+      - name: Extract and patch FFmpeg + dependencies
+        run: make extract
+
+      - name: Build redfetch ESM + WASM
+        run: |
+          LIBAVJS_VER=$(make print-version)
+          make -j$(nproc) \
+            "dist/libav-${LIBAVJS_VER}-redfetch.mjs" \
+            "dist/libav-redfetch.mjs" \
+            "dist/libav-${LIBAVJS_VER}-redfetch.wasm.mjs" \
+            "dist/libav.types.d.ts"
+
+      - name: Stage dist/redfetch and report sizes
+        run: |
+          LIBAVJS_VER=$(make print-version)
+          mkdir -p dist/redfetch
+          cp \
+            "dist/libav-redfetch.mjs" \
+            "dist/libav-${LIBAVJS_VER}-redfetch.mjs" \
+            "dist/libav-${LIBAVJS_VER}-redfetch.wasm.mjs" \
+            "dist/libav-${LIBAVJS_VER}-redfetch.wasm.wasm" \
+            "dist/libav.types.d.ts" \
+            dist/redfetch/
+          ls -lh dist/redfetch/
+          WASM_FILE="dist/redfetch/libav-${LIBAVJS_VER}-redfetch.wasm.wasm"
+          WASM_BYTES=$(stat -c%s "$WASM_FILE")
+          WASM_MB=$(awk "BEGIN {printf \"%.2f\", $WASM_BYTES / (1024 * 1024)}")
+          echo "### RedFetch WASM Build" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Version:** \`$LIBAVJS_VER\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **WASM file:** \`$WASM_FILE\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **WASM size:** **$WASM_MB MB** ($WASM_BYTES bytes)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          ls -lh dist/redfetch/ >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke test built WASM in Node
+        run: |
+          LIBAVJS_VER=$(make print-version)
+          node --input-type=module -e "
+            import LibAV from './dist/redfetch/libav-redfetch.mjs';
+            const la = await LibAV.LibAV({ noworker: true });
+            const rc = await la.ffmpeg('-hide_banner', '-version');
+            console.log('ffmpeg -version exit:', rc);
+            if (rc !== 0) process.exit(1);
+            await la.ffmpeg('-hide_banner', '-codecs');
+            await la.ffmpeg('-hide_banner', '-formats');
+            await la.ffmpeg('-hide_banner', '-protocols');
+            la.terminate();
+          "
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: redfetch-wasm
+          path: dist/redfetch/
