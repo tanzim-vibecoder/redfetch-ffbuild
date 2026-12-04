@@ -34,6 +34,7 @@ if (/* We're in a worker */
                 if (e && e.data && e.data.config) {
                     LibAVFactory({
                         wasmurl: e.data.config.wasmurl,
+                        wasmBinary: e.data.config.wasmBinary,
                         variant: e.data.config.variant
                     }).then(res).catch(rej);
                 }

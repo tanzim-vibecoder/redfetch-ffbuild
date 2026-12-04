@@ -35,3 +35,15 @@ Module.locateFile = function(path, prefix) {
     // Otherwise, use the default
     return prefix + path;
 }
+
+// Support passing preloaded wasmBinary bytes directly (including in Emscripten builds without INCOMING_MODULE_JS_API wasmBinary)
+if (Module.wasmBinary && !Module.instantiateWasm) {
+    Module.instantiateWasm = function(imports, successCallback) {
+        WebAssembly.instantiate(Module.wasmBinary, imports).then(function(output) {
+            successCallback(output.instance || output);
+        }, function(err) {
+            throw err;
+        });
+        return {};
+    };
+}

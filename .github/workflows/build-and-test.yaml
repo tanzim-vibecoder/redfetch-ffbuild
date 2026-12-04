@@ -77,19 +77,26 @@ jobs:
           ls -lh dist/redfetch/ >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Smoke test built WASM in Node
+      - name: Smoke test built WASM and FS in Node
         run: |
           LIBAVJS_VER=$(make print-version)
           node --input-type=module -e "
-            import LibAV from './dist/redfetch/libav-redfetch.mjs';
-            const la = await LibAV.LibAV({ noworker: true });
-            const rc = await la.ffmpeg('-hide_banner', '-version');
+            import fs from 'node:fs';
+            const m = await import('./dist/redfetch/libav-${LIBAVJS_VER}-redfetch.mjs');
+            const av = await m.default.LibAV({ wasmBinary: fs.readFileSync('./dist/redfetch/libav-${LIBAVJS_VER}-redfetch.wasm.wasm') });
+            const out = ['FS:', typeof av.FS, 'writeFile:', typeof (av.FS && av.FS.writeFile), 'readFile:', typeof (av.FS && av.FS.readFile), 'ffmpeg:', typeof av.ffmpeg, 'ffprobe:', typeof av.ffprobe];
+            console.log(...out);
+            if (typeof av.FS !== 'object' || typeof av.FS.writeFile !== 'function' || typeof av.FS.readFile !== 'function' || typeof av.ffmpeg !== 'function') {
+              process.exit(1);
+            }
+            av.FS.writeFile('/test.bin', new Uint8Array([1, 2, 3]));
+            const roundtrip = av.FS.readFile('/test.bin');
+            if (roundtrip.length !== 3 || roundtrip[2] !== 3) process.exit(1);
+            av.FS.unlink('/test.bin');
+            const rc = await av.ffmpeg('-hide_banner', '-version');
             console.log('ffmpeg -version exit:', rc);
             if (rc !== 0) process.exit(1);
-            await la.ffmpeg('-hide_banner', '-codecs');
-            await la.ffmpeg('-hide_banner', '-formats');
-            await la.ffmpeg('-hide_banner', '-protocols');
-            la.terminate();
+            av.terminate();
           "
 
       - uses: actions/upload-artifact@v4

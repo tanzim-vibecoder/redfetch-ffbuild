@@ -353,7 +353,8 @@
                     ret.worker.postMessage({
                         config: {
                             variant: opts.variant || libav.variant,
-                            wasmurl: opts.wasmurl || libav.wasmurl
+                            wasmurl: opts.wasmurl || libav.wasmurl,
+                            wasmBinary: opts.wasmBinary || libav.wasmBinary
                         }
                     });
 
@@ -441,6 +442,7 @@
                 return Promise.all([]).then(function() {
                     return factory({
                         wasmurl: opts.wasmurl || libav.wasmurl,
+                        wasmBinary: opts.wasmBinary || libav.wasmBinary,
                         variant: opts.variant || libav.variant
                     });
                 }).then(function(x) {
@@ -533,6 +535,7 @@
                 return Promise.all([]).then(function() {
                     return factory({
                         wasmurl: opts.wasmurl || libav.wasmurl,
+                        wasmBinary: opts.wasmBinary || libav.wasmBinary,
                         variant: opts.variant || libav.variant
                     });
                 }).then(function(x) {

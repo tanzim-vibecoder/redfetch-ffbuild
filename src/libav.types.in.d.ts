@@ -776,6 +776,16 @@ declare namespace LibAV {
          * The full URL from which to load the .wasm file.
          */
         wasmurl?: string;
+
+        /**
+         * Preloaded WebAssembly binary bytes.
+         */
+        wasmBinary?: Uint8Array | ArrayBuffer;
+
+        /**
+         * Exposed Emscripten virtual filesystem (present in direct/noworker mode).
+         */
+        FS?: any;
     }
 
     /**
