@@ -285,7 +285,7 @@
         var mode = "direct";
         if (t === "thr")
             mode = "threads";
-        else if (!nodejs && !opts.noworker && typeof Worker !== "undefined")
+        else if (!nodejs && (variant === "redfetch" ? opts.noworker === false : !opts.noworker) && typeof Worker !== "undefined")
             mode = "worker";
 
         return Promise.all([]).then(function() {

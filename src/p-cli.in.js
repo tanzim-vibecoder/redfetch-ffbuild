@@ -37,6 +37,7 @@ function runMain(main, name, args) {
     args = convertArgs(name, args);
     var argv = ff_malloc_string_array(args);
     Module.fsThrownError = null;
+    Module.ret = undefined;
     var ret = null;
     try {
         ret = main(args.length, argv);
@@ -75,6 +76,7 @@ function runMain(main, name, args) {
                 Module.fsThrownError = null;
                 throw thr;
             }
+            Module.ret = ret;
             return ret;
         });
     } else {
@@ -84,9 +86,12 @@ function runMain(main, name, args) {
             Module.fsThrownError = null;
             throw thr;
         }
+        Module.ret = ret;
         return ret;
     }
 }
+
+Module.reset = Module.reset || function() {};
 
 /**
  * Frontend to the ffmpeg CLI (if it's compiled in). Pass arguments as strings,

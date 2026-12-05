@@ -45,13 +45,16 @@ jobs:
       - name: Extract and patch FFmpeg + dependencies
         run: make extract
 
-      - name: Build redfetch ESM + WASM
+      - name: Build redfetch ESM + Classic + WASM
         run: |
           LIBAVJS_VER=$(make print-version)
           make -j$(nproc) \
             "dist/libav-${LIBAVJS_VER}-redfetch.mjs" \
             "dist/libav-redfetch.mjs" \
             "dist/libav-${LIBAVJS_VER}-redfetch.wasm.mjs" \
+            "dist/libav-${LIBAVJS_VER}-redfetch.js" \
+            "dist/libav-redfetch.js" \
+            "dist/libav-${LIBAVJS_VER}-redfetch.wasm.js" \
             "dist/libav.types.d.ts"
 
       - name: Stage dist/redfetch and report sizes
@@ -62,6 +65,9 @@ jobs:
             "dist/libav-redfetch.mjs" \
             "dist/libav-${LIBAVJS_VER}-redfetch.mjs" \
             "dist/libav-${LIBAVJS_VER}-redfetch.wasm.mjs" \
+            "dist/libav-redfetch.js" \
+            "dist/libav-${LIBAVJS_VER}-redfetch.js" \
+            "dist/libav-${LIBAVJS_VER}-redfetch.wasm.js" \
             "dist/libav-${LIBAVJS_VER}-redfetch.wasm.wasm" \
             "dist/libav.types.d.ts" \
             dist/redfetch/
@@ -94,8 +100,8 @@ jobs:
             if (roundtrip.length !== 3 || roundtrip[2] !== 3) process.exit(1);
             av.FS.unlink('/test.bin');
             const rc = await av.ffmpeg('-hide_banner', '-version');
-            console.log('ffmpeg -version exit:', rc);
-            if (rc !== 0) process.exit(1);
+            console.log('ffmpeg -version exit:', rc, 'av.ret:', av.ret, 'setLogger:', typeof av.setLogger);
+            if (rc !== 0 || av.ret !== 0 || typeof av.setLogger !== 'function') process.exit(1);
             av.terminate();
           "
 

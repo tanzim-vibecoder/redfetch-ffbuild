@@ -47,3 +47,19 @@ if (Module.wasmBinary && !Module.instantiateWasm) {
         return {};
     };
 }
+
+// Provide @ffmpeg/core-compatible setLogger hook when custom print/printErr are not passed
+if (!Module.print && !Module.printErr) {
+    var _libavjsLogger = null;
+    Module.setLogger = function(fn) {
+        _libavjsLogger = typeof fn === "function" ? fn : null;
+    };
+    Module.print = function(text) {
+        if (_libavjsLogger) _libavjsLogger({ type: "stdout", message: text });
+        else console.log(text);
+    };
+    Module.printErr = function(text) {
+        if (_libavjsLogger) _libavjsLogger({ type: "stderr", message: text });
+        else console.error(text);
+    };
+}
