@@ -1,5 +1,6 @@
 --enable-protocol=data --enable-protocol=file
 --enable-swresample --enable-filter=aresample
+--enable-swscale --enable-filter=scale
 --enable-ffmpeg --enable-ffprobe
 --enable-demuxer=mov
 --enable-muxer=avif
@@ -14,6 +15,7 @@
 --enable-muxer=adts
 --enable-demuxer=hls
 --enable-demuxer=mpegts
+--enable-demuxer=matroska
 --enable-protocol=jsfetch
 --enable-bsf=h264_mp4toannexb
 --enable-bsf=aac_adtstoasc
@@ -31,8 +33,29 @@
 --enable-decoder=h264
 --enable-bsf=h264_metadata
 --enable-bsf=extract_extradata
---enable-filter=aformat
---enable-filter=anull
---enable-filter=asettb
---enable-filter=atrim
---enable-filter=volume
+--enable-parser=hevc
+--enable-decoder=hevc
+--enable-bsf=hevc_metadata
+--enable-bsf=extract_extradata
+--enable-parser=vp9
+--enable-decoder=vp9
+--enable-parser=av1
+--enable-libdav1d
+--enable-decoder=libdav1d
+--enable-bsf=av1_metadata
+--enable-bsf=extract_extradata
+--enable-decoder=av1
+--enable-gpl
+--enable-libx264
+--enable-encoder=libx264
+--enable-filter=crop --enable-filter=fps --enable-filter=null
+--enable-filter=settb --enable-filter=split --enable-filter=trim
+--enable-filter=format
+--enable-filter=acompressor --enable-filter=adeclick --enable-filter=adeclip
+--enable-filter=aecho --enable-filter=afade --enable-filter=aformat
+--enable-filter=agate --enable-filter=alimiter --enable-filter=amix
+--enable-filter=apad --enable-filter=asettb --enable-filter=asplit
+--enable-filter=atempo --enable-filter=atrim --enable-filter=bandpass
+--enable-filter=bandreject --enable-filter=dynaudnorm --enable-filter=equalizer
+--enable-filter=loudnorm --enable-filter=pan --enable-filter=amix
+--enable-filter=volume --enable-filter=anull

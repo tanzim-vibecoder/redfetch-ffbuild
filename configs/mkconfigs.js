@@ -43,15 +43,20 @@ const configsRaw = [
         "audio-filters"
     ], {cli: true}],
 
-    // RedFetch: minimal HLS/MP4/TS + H.264 (decode/copy) + AAC (decode/encode) + MP3 (libmp3lame) + ffmpeg CLI
+    // RedFetch: H.264/HEVC/VP9/AV1 decode + libx264/AAC/libmp3lame encode + HLS/MPEG-TS/MP4/MKV/WebM + ffmpeg CLI
     ["redfetch", [
-        libav, "avfilter", "swresample", "cli",
-        "format-mp4", "format-aac", "demuxer-hls", "demuxer-mpegts",
+        libav, "avfilter", "swresample", "swscale", "cli",
+        "format-mp4", "format-aac", "demuxer-hls", "demuxer-mpegts", "demuxer-webm",
         "protocol-jsfetch",
         "bsf-h264_mp4toannexb", "bsf-aac_adtstoasc", "bsf-extract_extradata",
         aac, mp3, "parser-mpegaudio",
         "parser-h264", "decoder-h264",
-        "filter-aformat", "filter-anull", "filter-asettb", "filter-atrim", "filter-volume"
+        "parser-hevc", "decoder-hevc",
+        "parser-vp9", "decoder-vp9",
+        "parser-av1", "decoder-libdav1d", "decoder-av1",
+        "encoder-libx264",
+        "video-filters", "filter-format",
+        "audio-filters"
     ]],
 
     ["opus", [libav, "format-ogg", "format-webm", opus], {af: true}],
